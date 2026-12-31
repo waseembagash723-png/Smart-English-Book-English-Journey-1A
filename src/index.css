@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-serif: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Imperial Oxford & Sapphire Atelier Textbook System (Kanari Edition) */
+  --color-desk: #eaeef5;
+  --color-paper: #ffffff;
+  --color-ivory: #fafbfd;
+  --color-ivory-deep: #eef2f8;
+  --color-ink: #071a38;
+  --color-ink-muted: #475569;
+  --color-rule: #cbd5e1;
+
+  --color-kn-navy: #071a38;
+  --color-kn-navy-light: #0f2d5e;
+  --color-kn-gold: #c89b2b;
+  --color-kn-gold-bright: #ecd078;
+  --color-kn-gold-deep: #946d11;
+
+  /* Museum-Grade Editorial 4-Color Card System */
+  --color-kn-blue: #1d4ed8;
+  --color-kn-green: #0f766e;
+  --color-kn-purple: #6d28d9;
+  --color-kn-magenta: #9f1239;
+  --color-kn-sky-ribbon: #e2ecf7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #eaeef5;
+    color: #071a38;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  p, li {
+    line-height: 1.58;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-arabic);
+    line-height: 1.72;
+    letter-spacing: 0 !important;
+  }
+
+  .font-editorial {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  [dir="rtl"] .font-editorial {
+    font-family: var(--font-arabic);
+    letter-spacing: 0 !important;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #c89b2b;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Luxury Hardcover Sapphire Midnight Canvas (Front & Back Covers) */
+.kn-cover-sapphire {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(30, 64, 132, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 92% 92%, rgba(200, 155, 43, 0.16) 0%, transparent 42%),
+    radial-gradient(ellipse at 8% 8%, rgba(200, 155, 43, 0.14) 0%, transparent 40%),
+    linear-gradient(155deg, #06142b 0%, #0b224a 48%, #071836 100%);
+}
+
+/* Crisp Editorial Pearl-White Title & Contents Surface */
+.kn-parchment {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(200, 155, 43, 0.06) 0%, transparent 42%),
+    radial-gradient(ellipse at 0% 100%, rgba(15, 45, 94, 0.05) 0%, transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f9fbfe 54%, #eff3f9 100%);
+  position: relative;
+}
+
+/* Formal Bright White Graduated Textbook Paper (crisp, official & razor-sharp on A4 PDF) */
+.kn-paper-page {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 255, 255, 0.98) 0%, transparent 48%),
+    radial-gradient(ellipse at 0% 100%, rgba(226, 232, 240, 0.48) 0%, transparent 46%),
+    linear-gradient(180deg, #ffffff 0%, #fbfcfe 56%, #f1f5fb 100%);
+  border: 1px solid #cbd5e1;
+  position: relative;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* Crisp Sapphire & Champagne Gold Official Top Edge Accent */
+.kn-paper-page::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #071a38 0%, #1d4ed8 46%, #c89b2b 100%);
+  z-index: 2;
+}
+
+/* Subtle Formal Inner Hairline Margin Frame */
+.kn-paper-page::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(7, 26, 56, 0.075);
+  border-radius: 3px;
+  z-index: 0;
+}
+
+.kn-paper-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kn-writing-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    rgba(15, 23, 42, 0.16) 23px,
+    rgba(15, 23, 42, 0.16) 24px
+  );
+  background-color: #ffffff;
+}
+
+.kn-gold-text {
+  background: linear-gradient(180deg, #fbf0c1 0%, #e6c05c 48%, #b38318 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ic-badge-num {
+  background: linear-gradient(180deg, #0f2d5e 0%, #071a38 100%);
+  border: 1.5px solid #c89b2b;
+  color: #f3d985 !important;
+  box-shadow: 0 2px 6px rgba(7, 26, 56, 0.22);
+}
+
+.ic-section-rule {
+  height: 1.5px;
+  background: linear-gradient(90deg, #071a38 0%, #c89b2b 42%, #cbd5e1 100%);
+}
+
+.ic-grammar-box {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 55%, #eff5fc 100%);
+  border: 1.5px solid #0f2d5e;
+  box-shadow: 0 8px 20px -14px rgba(7, 26, 56, 0.28);
+}
+
+.ic-grammar-tab {
+  background: linear-gradient(180deg, #0f2d5e 0%, #071a38 100%);
+  border: 1.5px solid #c89b2b;
+  box-shadow: 0 3px 8px rgba(7, 26, 56, 0.24);
+}
+
+.ic-hollow-num {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 800;
+  color: #071a38;
+  -webkit-text-stroke: 1px #c89b2b;
+  text-shadow: 2px 2px 0 rgba(200, 155, 43, 0.2);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.ic-dotted-blank {
+  border-bottom: 1.5px dotted #64748b;
+}
+
+/* Printed Textbook Spread Paper & Spine */
+.textbook-sheet {
+  background: #ffffff;
+  box-shadow:
+    0 28px 60px -22px rgba(7, 26, 56, 0.28),
+    0 6px 18px -6px rgba(7, 26, 56, 0.1);
+}
+
+.book-page-left {
+  box-shadow: inset -22px 0 32px -24px rgba(7, 26, 56, 0.16);
+}
+
+.book-page-right {
+  box-shadow: inset 22px 0 32px -24px rgba(7, 26, 56, 0.16);
+}
+
+.book-spread-shadow {
+  box-shadow:
+    0 32px 68px -22px rgba(7, 26, 56, 0.32),
+    0 8px 20px -8px rgba(7, 26, 56, 0.12);
+}
+
+@keyframes bookTurnNext {
+  0% {
+    opacity: 0.85;
+    transform: perspective(1800px) rotateY(5deg) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes bookTurnPrev {
+  0% {
+    opacity: 0.85;
+    transform: perspective(1800px) rotateY(-5deg) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-turn-next {
+  animation: bookTurnNext 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-turn-prev {
+  animation: bookTurnPrev 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-turn-next,
+  .animate-turn-prev {
+    animation: none;
+  }
+}
+
+.print-only-stack {
+  display: none;
+}
+
+.qr-print-card {
+  background: #ffffff !important;
+  color: #000000 !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body, html {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-only-stack {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+  }
+  .print-only-stack .a4-print-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 278mm;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    background: #ffffff !important;
+  }
+  .print-only-stack .a4-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .qr-print-card img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .screen-reader-only {
+    display: none !important;
+  }
+  .textbook-sheet,
+  .book-spread-shadow {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

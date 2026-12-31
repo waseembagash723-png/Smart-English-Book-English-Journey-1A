@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted administrator grant record keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Textbook volume in the English Journey series.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 16 },
+        "title": { "type": "string", "maxLength": 140 },
+        "titleAr": { "type": "string", "maxLength": 140 },
+        "level": { "type": "string", "maxLength": 40 },
+        "cefr": { "type": "string", "maxLength": 16 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "coverImage": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "totalUnits": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "level", "cefr", "order", "published", "updatedBy", "updatedAt"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Interactive textbook unit with structured content overrides editable without changing printed QR codes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitNumber": { "type": "number" },
+        "title": { "type": "string", "maxLength": 140 },
+        "titleAr": { "type": "string", "maxLength": 140 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "pageRange": { "type": "string", "maxLength": 40 },
+        "qrSlug": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "intro": { "type": "string", "maxLength": 1200 },
+        "introAr": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "audioUrl": { "type": "string", "maxLength": 400 },
+        "objectives": { "type": "array" },
+        "conversation": { "type": "object" },
+        "listening": { "type": "object" },
+        "vocabulary": { "type": "array" },
+        "grammar": { "type": "object" },
+        "reading": { "type": "object" },
+        "writing": { "type": "object" },
+        "everydayEnglish": { "type": "array" },
+        "quiz": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookId", "unitNumber", "title", "qrSlug", "updatedBy", "updatedAt"]
+    },
+    "QrLink": {
+      "title": "QrLink",
+      "description": "Permanent dynamic QR code mapping to a textbook lesson or learning center.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "section": { "type": "string", "enum": ["overview", "conversation", "listening", "speaking", "vocabulary", "grammar", "reading", "writing", "quiz"] },
+        "label": { "type": "string", "maxLength": 160 },
+        "labelAr": { "type": "string", "maxLength": 160 },
+        "pageNumber": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "bookId", "unitId", "section", "label", "updatedBy", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII learner preferences and profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 400 },
+        "preferredLang": { "type": "string", "enum": ["en", "ar"] },
+        "currentLevel": { "type": "string", "enum": ["A1", "A2", "B1"] },
+        "streakDays": { "type": "number" },
+        "totalMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "preferredLang", "currentLevel", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII and subscription state accessible only to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "subscriptionPlan": { "type": "string", "enum": ["free", "student", "institute"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "paused", "expired"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "subscriptionPlan", "subscriptionStatus", "updatedAt"]
+    },
+    "UnitProgress": {
+      "title": "UnitProgress",
+      "description": "Per-unit completion and score tracking for a student.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedSections": { "type": "array" },
+        "completed": { "type": "boolean" },
+        "bestQuizScore": { "type": "number" },
+        "lastSection": { "type": "string", "maxLength": 40 },
+        "timeSpentMinutes": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "unitId", "bookId", "completedSections", "completed", "bestQuizScore", "lastSection", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Immutable completed assessment result record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizType": { "type": "string", "enum": ["unit", "listening", "vocabulary", "grammar", "placement"] },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "percentage": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "unitId", "bookId", "quizType", "score", "total", "percentage", "createdAt"]
+    },
+    "VocabMastery": {
+      "title": "VocabMastery",
+      "description": "Spaced repetition mastery record for a vocabulary card.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "word": { "type": "string", "maxLength": 80 },
+        "box": { "type": "number" },
+        "reviews": { "type": "number" },
+        "nextReviewDays": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "unitId", "word", "box", "reviews", "nextReviewDays", "updatedAt"]
+    },
+    "SpeakingLog": {
+      "title": "SpeakingLog",
+      "description": "Student pronunciation practice evaluation history.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetSentence": { "type": "string", "maxLength": 400 },
+        "transcript": { "type": "string", "maxLength": 400 },
+        "score": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "unitId", "targetSentence", "transcript", "score", "feedback", "createdAt"]
+    },
+    "QrScan": {
+      "title": "QrScan",
+      "description": "QR code scan event for analytics.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "unitId", "uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Explicit admin role records."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Published textbook volumes."
+    },
+    "/units/{unitId}": {
+      "schema": { "$ref": "#/entities/Unit" },
+      "description": "Dynamic editable unit content served by permanent QR codes."
+    },
+    "/qrLinks/{slug}": {
+      "schema": { "$ref": "#/entities/QrLink" },
+      "description": "Dynamic QR slug routing table."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII student profile and learning preferences."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII email and subscription info."
+    },
+    "/users/{userId}/progress/{unitId}": {
+      "schema": { "$ref": "#/entities/UnitProgress" },
+      "description": "Per-unit student learning progress."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Completed quiz result log."
+    },
+    "/users/{userId}/vocabMastery/{cardId}": {
+      "schema": { "$ref": "#/entities/VocabMastery" },
+      "description": "Spaced repetition mastery state."
+    },
+    "/users/{userId}/speakingLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SpeakingLog" },
+      "description": "Speaking practice feedback logs."
+    },
+    "/qrScans/{scanId}": {
+      "schema": { "$ref": "#/entities/QrScan" },
+      "description": "QR scan analytics events."
+    }
+  }
+}

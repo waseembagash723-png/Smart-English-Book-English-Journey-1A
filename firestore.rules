@@ -1,0 +1,368 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'english775128519@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptNumber(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isOptMap(data, field) {
+      return !(field in data) || (data[field] is map);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdmin(data, adminUid) {
+      return data.keys().hasAll(['uid', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'grantedAt']) &&
+        data.uid is string && data.uid == adminUid && isValidId(data.uid) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidBook(data, bookId) {
+      return data.keys().hasAll(['id', 'code', 'title', 'level', 'cefr', 'order', 'published', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'code', 'title', 'titleAr', 'level', 'cefr', 'subtitle', 'description', 'coverImage', 'order', 'totalUnits', 'published', 'updatedBy', 'updatedAt']) &&
+        data.id is string && data.id == bookId && isValidId(data.id) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 16 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isOptString(data, 'titleAr', 140) &&
+        data.level is string && data.level.size() >= 1 && data.level.size() <= 40 &&
+        data.cefr is string && data.cefr.size() >= 1 && data.cefr.size() <= 16 &&
+        isOptString(data, 'subtitle', 200) &&
+        isOptString(data, 'description', 1000) &&
+        isOptString(data, 'coverImage', 400) &&
+        data.order is number && data.order >= 0 && data.order <= 100 &&
+        isOptNumber(data, 'totalUnits', 0, 100) &&
+        data.published is bool &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUnit(data, unitId) {
+      return data.keys().hasAll(['id', 'bookId', 'unitNumber', 'title', 'qrSlug', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'bookId', 'unitNumber', 'title', 'titleAr', 'topic', 'pageRange', 'qrSlug',
+          'intro', 'introAr', 'imageUrl', 'audioUrl', 'objectives', 'conversation',
+          'listening', 'vocabulary', 'grammar', 'reading', 'writing', 'everydayEnglish',
+          'quiz', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == unitId && isValidId(data.id) &&
+        data.bookId is string && isValidId(data.bookId) &&
+        data.unitNumber is number && data.unitNumber >= 1 && data.unitNumber <= 100 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isOptString(data, 'titleAr', 140) &&
+        isOptString(data, 'topic', 200) &&
+        isOptString(data, 'pageRange', 40) &&
+        data.qrSlug is string && isValidId(data.qrSlug) && data.qrSlug.size() <= 80 &&
+        isOptString(data, 'intro', 1200) &&
+        isOptString(data, 'introAr', 1200) &&
+        isOptString(data, 'imageUrl', 400) &&
+        isOptString(data, 'audioUrl', 400) &&
+        isOptList(data, 'objectives', 20) &&
+        isOptMap(data, 'conversation') &&
+        isOptMap(data, 'listening') &&
+        isOptList(data, 'vocabulary', 60) &&
+        isOptMap(data, 'grammar') &&
+        isOptMap(data, 'reading') &&
+        isOptMap(data, 'writing') &&
+        isOptList(data, 'everydayEnglish', 25) &&
+        isOptList(data, 'quiz', 40) &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQrLink(data, slug) {
+      return data.keys().hasAll(['slug', 'bookId', 'unitId', 'section', 'label', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['slug', 'bookId', 'unitId', 'section', 'label', 'labelAr', 'pageNumber', 'updatedBy', 'updatedAt']) &&
+        data.slug is string && data.slug == slug && isValidId(data.slug) && data.slug.size() <= 80 &&
+        data.bookId is string && isValidId(data.bookId) &&
+        data.unitId is string && isValidId(data.unitId) &&
+        data.section in ['overview', 'conversation', 'listening', 'speaking', 'vocabulary', 'grammar', 'reading', 'writing', 'quiz'] &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 160 &&
+        isOptString(data, 'labelAr', 160) &&
+        isOptNumber(data, 'pageNumber', 0, 2000) &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLang', 'currentLevel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'preferredLang', 'currentLevel', 'streakDays', 'totalMinutes', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isOptString(data, 'photoURL', 400) &&
+        data.preferredLang in ['en', 'ar'] &&
+        data.currentLevel in ['A1', 'A2', 'B1'] &&
+        isOptNumber(data, 'streakDays', 0, 10000) &&
+        isOptNumber(data, 'totalMinutes', 0, 1000000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'subscriptionPlan', 'subscriptionStatus', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'subscriptionPlan', 'subscriptionStatus', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.subscriptionPlan in ['free', 'student', 'institute'] &&
+        data.subscriptionStatus in ['active', 'paused', 'expired'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUnitProgress(data, userId, unitId) {
+      return data.keys().hasAll(['uid', 'unitId', 'bookId', 'completedSections', 'completed', 'bestQuizScore', 'lastSection', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'unitId', 'bookId', 'completedSections', 'completed', 'bestQuizScore', 'lastSection', 'timeSpentMinutes', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.unitId is string && data.unitId == unitId && isValidId(data.unitId) &&
+        data.bookId is string && isValidId(data.bookId) &&
+        data.completedSections is list && data.completedSections.size() <= 20 &&
+        (data.completedSections.size() == 0 || data.completedSections[0] is string) &&
+        data.completed is bool &&
+        data.bestQuizScore is number && data.bestQuizScore >= 0 && data.bestQuizScore <= 100 &&
+        data.lastSection is string && data.lastSection.size() <= 40 &&
+        isOptNumber(data, 'timeSpentMinutes', 0, 100000) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQuizResult(data, userId) {
+      return data.keys().hasAll(['uid', 'unitId', 'bookId', 'quizType', 'score', 'total', 'percentage', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'unitId', 'bookId', 'quizType', 'score', 'total', 'percentage', 'createdAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.unitId is string && isValidId(data.unitId) &&
+        data.bookId is string && isValidId(data.bookId) &&
+        data.quizType in ['unit', 'listening', 'vocabulary', 'grammar', 'placement'] &&
+        data.score is number && data.score >= 0 && data.score <= 500 &&
+        data.total is number && data.total >= 1 && data.total <= 500 &&
+        data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVocabMastery(data, userId) {
+      return data.keys().hasAll(['uid', 'unitId', 'word', 'box', 'reviews', 'nextReviewDays', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'unitId', 'word', 'box', 'reviews', 'nextReviewDays', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.unitId is string && isValidId(data.unitId) &&
+        data.word is string && data.word.size() >= 1 && data.word.size() <= 80 &&
+        data.box is number && data.box >= 0 && data.box <= 5 &&
+        data.reviews is number && data.reviews >= 0 && data.reviews <= 10000 &&
+        data.nextReviewDays is number && data.nextReviewDays >= 0 && data.nextReviewDays <= 365 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSpeakingLog(data, userId) {
+      return data.keys().hasAll(['uid', 'unitId', 'targetSentence', 'transcript', 'score', 'feedback', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'unitId', 'targetSentence', 'transcript', 'score', 'feedback', 'createdAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.unitId is string && isValidId(data.unitId) &&
+        data.targetSentence is string && data.targetSentence.size() >= 1 && data.targetSentence.size() <= 400 &&
+        data.transcript is string && data.transcript.size() <= 400 &&
+        data.score is number && data.score >= 0 && data.score <= 100 &&
+        data.feedback is string && data.feedback.size() <= 600 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidQrScan(data) {
+      return data.keys().hasAll(['slug', 'unitId', 'uid', 'createdAt']) &&
+        data.keys().hasOnly(['slug', 'unitId', 'uid', 'createdAt']) &&
+        data.slug is string && isValidId(data.slug) && data.slug.size() <= 80 &&
+        data.unitId is string && isValidId(data.unitId) && data.unitId.size() <= 80 &&
+        data.uid is string && data.uid == request.auth.uid && isValidId(data.uid) &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isAdmin() && isValidAdmin(incoming(), adminUid) && incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    match /books/{bookId} {
+      allow get: if isValidId(bookId);
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(bookId) && isAdmin() && isValidBook(incoming(), bookId) && incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId) && isAdmin() && isValidBook(incoming(), bookId) && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['code', 'title', 'titleAr', 'level', 'cefr', 'subtitle', 'description', 'coverImage', 'order', 'totalUnits', 'published', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(bookId) && isAdmin();
+    }
+
+    match /units/{unitId} {
+      allow get: if isValidId(unitId);
+      allow list: if resource.data.unitNumber >= 1 || isAdmin();
+      allow create: if isValidId(unitId) && isAdmin() && isValidUnit(incoming(), unitId) && incoming().updatedAt == request.time;
+      allow update: if isValidId(unitId) && isAdmin() && isValidUnit(incoming(), unitId) && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bookId', 'unitNumber', 'title', 'titleAr', 'topic', 'pageRange', 'qrSlug',
+          'intro', 'introAr', 'imageUrl', 'audioUrl', 'objectives', 'conversation',
+          'listening', 'vocabulary', 'grammar', 'reading', 'writing', 'everydayEnglish',
+          'quiz', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(unitId) && isAdmin();
+    }
+
+    match /qrLinks/{slug} {
+      allow get: if isValidId(slug);
+      allow list: if resource.data.unitId is string || isAdmin();
+      allow create: if isValidId(slug) && isAdmin() && isValidQrLink(incoming(), slug) && incoming().updatedAt == request.time;
+      allow update: if isValidId(slug) && isAdmin() && isValidQrLink(incoming(), slug) && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['bookId', 'unitId', 'section', 'label', 'labelAr', 'pageNumber', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(slug) && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() && isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'currentLevel', 'streakDays', 'totalMinutes', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+        allow create: if isValidId(userId) && docId == 'info' && isVerified() &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isOwner(userId) &&
+              incoming().subscriptionPlan == 'free' &&
+              incoming().subscriptionStatus == 'active' &&
+              incoming().email == request.auth.token.email
+            )
+          );
+        allow update: if isValidId(userId) && docId == 'info' && isVerified() &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time && (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['email', 'subscriptionPlan', 'subscriptionStatus', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+
+      match /progress/{unitId} {
+        allow get: if isValidId(userId) && isValidId(unitId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(unitId) && isVerified() && isOwner(userId) &&
+          isValidUnitProgress(incoming(), userId, unitId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(unitId) && isVerified() &&
+          isValidUnitProgress(incoming(), userId, unitId) &&
+          incoming().uid == existing().uid &&
+          incoming().unitId == existing().unitId &&
+          incoming().bookId == existing().bookId &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['completedSections', 'completed', 'bestQuizScore', 'lastSection', 'timeSpentMinutes', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(unitId) && isAdmin();
+      }
+
+      match /quizResults/{resultId} {
+        allow get: if isValidId(userId) && isValidId(resultId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(resultId) && isVerified() && isOwner(userId) &&
+          isValidQuizResult(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(resultId) && isAdmin();
+      }
+
+      match /vocabMastery/{cardId} {
+        allow get: if isValidId(userId) && isValidId(cardId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(cardId) && isVerified() && isOwner(userId) &&
+          isValidVocabMastery(incoming(), userId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(cardId) && isVerified() && isOwner(userId) &&
+          isValidVocabMastery(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().unitId == existing().unitId &&
+          incoming().word == existing().word &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['box', 'reviews', 'nextReviewDays', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(cardId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /speakingLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(logId) && isVerified() && isOwner(userId) &&
+          isValidSpeakingLog(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isAdmin();
+      }
+    }
+
+    match /qrScans/{scanId} {
+      allow get: if isValidId(scanId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(scanId) && isVerified() && isValidQrScan(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(scanId) && isAdmin();
+    }
+  }
+}

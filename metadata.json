@@ -1,0 +1,6 @@
+{
+  "name": "Smart English Book",
+  "description": "Interactive American English textbook ecosystem powered by dynamic QR codes, native audio, speaking feedback, and an AI personal tutor.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
