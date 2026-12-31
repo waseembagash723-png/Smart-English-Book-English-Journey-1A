@@ -31,6 +31,7 @@ import AudioRegistryView from './components/AudioRegistryView';
 import KanariDashboardView from './components/KanariDashboardView';
 import KanariAdminView from './components/KanariAdminView';
 import AiTutorPanel from './components/AiTutorPanel';
+import OfflineIndicator from './components/OfflineIndicator';
 
 const LOCAL_KEY = 'english_journey_1a_state_v1';
 
@@ -336,6 +337,7 @@ export default function App() {
           context={tutorContext}
           onClose={() => setTutorOpen(false)}
         />
+        <OfflineIndicator lang={lang} />
       </div>
     </ErrorBoundary>
   );

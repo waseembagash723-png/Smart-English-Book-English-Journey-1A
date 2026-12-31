@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, X, LogIn, LogOut, ShieldCheck, Globe } from 'lucide-react';
 import type { AppView, Lang, UserProfile } from '../types';
+import PWAInstallButton from './PWAInstallButton';
 
 interface TopHeaderProps {
   view: AppView;
@@ -79,8 +80,9 @@ export default function TopHeader({
           })}
         </nav>
 
-        {/* Zone 3: Language + Primary Action */}
+        {/* Zone 3: Language + Install + Primary Action */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton lang={lang} variant="header" />
           <button
             type="button"
             onClick={onToggleLang}
@@ -175,7 +177,8 @@ export default function TopHeader({
               {isAr ? 'الإدارة' : 'Admin'}
             </button>
           )}
-          <div className="pt-2 border-t border-white/15">
+          <div className="pt-2 border-t border-white/15 space-y-2">
+            <PWAInstallButton lang={lang} variant="mobile" />
             {user ? (
               <button
                 type="button"
