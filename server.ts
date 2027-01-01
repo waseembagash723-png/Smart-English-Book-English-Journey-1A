@@ -522,6 +522,34 @@ Student Text: ${text}`,
       server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
     });
+    // Vite 8 injects @vite/client with an unconditional transport.connect() even when hmr/ws are false.
+    // Keep all exports (updateStyle, removeStyle, createHotContext) intact and skip the dead WS connect.
+    app.get('/@vite/client', async (_req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result?.code) {
+          next();
+          return;
+        }
+        const code = result.code
+          .replace(
+            'transport.connect(createHMRHandler(handleMessage));',
+            '/* HMR WebSocket disabled in preview */'
+          )
+          .replace(
+            'else throw new SendBeforeConnectError("send was called before connect");',
+            'else return;'
+          )
+          .replace(
+            'wsTransport.send(data);',
+            'return Promise.resolve();'
+          );
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.send(code);
+      } catch {
+        next();
+      }
+    });
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
