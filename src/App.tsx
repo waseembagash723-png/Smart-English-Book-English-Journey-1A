@@ -179,7 +179,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    const match = window.location.pathname.match(/^\/q\/([^/]+)/);
+    const match = window.location.pathname.match(/\/q\/([^/]+)/);
     if (match?.[1]) {
       resolveQrSlug(match[1]);
     }

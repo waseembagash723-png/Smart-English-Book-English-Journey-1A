@@ -13,7 +13,8 @@ interface QrCodeBadgeProps {
 export function buildPermanentQrUrl(slug: string): string {
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://english-journey-1a.app';
-  return `${origin}/q/${encodeURIComponent(slug)}`;
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+  return `${origin}${base}q/${encodeURIComponent(slug)}`;
 }
 
 /**
